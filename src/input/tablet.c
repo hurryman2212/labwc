@@ -670,6 +670,7 @@ handle_tablet_tool_button(struct wl_listener *listener, void *data)
 		wlr_log(WLR_DEBUG, "tool button event before tablet create");
 		return;
 	}
+	tablet->seat->last_input_time_msec = ev->time_msec;
 
 	idle_manager_notify_activity(tablet->seat->wlr_seat);
 	cursor_set_visible(tablet->seat, /* visible */ true);

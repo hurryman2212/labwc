@@ -177,7 +177,9 @@ xwayland_view_has_strut_partial(struct view *view)
 static void
 xwayland_view_offer_focus(struct view *view)
 {
-	wlr_xwayland_surface_offer_focus(xwayland_surface_from_view(view));
+	wlr_xwayland_surface_offer_focus_with_timestamp(
+		xwayland_surface_from_view(view),
+		server.seat.last_input_time_msec);
 }
 
 static struct view *
