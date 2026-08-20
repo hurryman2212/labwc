@@ -25,6 +25,7 @@ enum input_mode {
 struct seat {
 	struct wlr_seat *wlr_seat;
 	struct wlr_keyboard_group *keyboard_group;
+	uint32_t last_input_time_msec;
 
 	struct wl_list touch_points; /* struct touch_point.link */
 

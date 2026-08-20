@@ -626,6 +626,8 @@ cursor_get_resize_edges(struct wlr_cursor *cursor, const struct cursor_context *
 bool
 cursor_process_motion(uint32_t time, double *sx, double *sy)
 {
+	server.seat.last_input_time_msec = time;
+
 	/* If the mode is non-passthrough, delegate to those functions. */
 	if (server.input_mode == LAB_INPUT_STATE_MOVE) {
 		process_cursor_move(time);
@@ -1140,6 +1142,7 @@ bool
 cursor_process_button_press(struct seat *seat, uint32_t button, uint32_t time_msec)
 {
 	struct cursor_context ctx = get_cursor_context();
+	seat->last_input_time_msec = time_msec;
 
 	/* Used on next button release to check if it can close menu or select menu item */
 	press_msec = time_msec;
@@ -1212,6 +1215,7 @@ cursor_process_button_release(struct seat *seat, uint32_t button,
 {
 	struct cursor_context ctx = get_cursor_context();
 	struct wlr_surface *pressed_surface = seat->pressed.ctx.surface;
+	seat->last_input_time_msec = time_msec;
 
 	/* Always notify button release event when it's not bound */
 	const bool notify = !lab_set_contains(&seat->bound_buttons, button);
@@ -1438,6 +1442,7 @@ handle_axis(struct wl_listener *listener, void *data)
 	 */
 	struct seat *seat = wl_container_of(listener, seat, on_cursor.axis);
 	struct wlr_pointer_axis_event *event = data;
+	seat->last_input_time_msec = event->time_msec;
 	idle_manager_notify_activity(seat->wlr_seat);
 	cursor_set_visible(seat, /* visible */ true);
 
@@ -1480,6 +1485,7 @@ cursor_emulate_axis(struct seat *seat, struct wlr_input_device *device,
 		enum wl_pointer_axis_source source, uint32_t time_msec)
 {
 	struct input *input = device->data;
+	seat->last_input_time_msec = time_msec;
 
 	double scroll_factor = 1.0;
 	/* input->scroll_factor is set for pointer/touch devices */

@@ -131,6 +131,7 @@ handle_touch_down(struct wl_listener *listener, void *data)
 {
 	struct seat *seat = wl_container_of(listener, seat, touch_down);
 	struct wlr_touch_down_event *event = data;
+	seat->last_input_time_msec = event->time_msec;
 
 	idle_manager_notify_activity(seat->wlr_seat);
 
