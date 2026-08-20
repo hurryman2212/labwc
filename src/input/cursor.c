@@ -1142,6 +1142,11 @@ bool
 cursor_process_button_press(struct seat *seat, uint32_t button, uint32_t time_msec)
 {
 	struct cursor_context ctx = get_cursor_context();
+#if HAVE_XWAYLAND
+	const bool xwayland_target =
+		(ctx.view && ctx.view->type == LAB_XWAYLAND_VIEW)
+		|| ctx.type == LAB_NODE_UNMANAGED;
+#endif
 	seat->last_input_time_msec = time_msec;
 
 	/* Used on next button release to check if it can close menu or select menu item */
@@ -1201,6 +1206,17 @@ cursor_process_button_press(struct seat *seat, uint32_t button, uint32_t time_ms
 		process_press_mousebinding(&ctx, button);
 
 	if (ctx.surface && !consumed_by_frame_context) {
+#if HAVE_XWAYLAND
+		/*
+		 * X11 restacks and focus changes use the XWM connection, while
+		 * pointer input reaches Xwayland over the Wayland connection.
+		 * Ensure that Xwayland has processed the former before the
+		 * caller sends the button event over the latter.
+		 */
+		if (xwayland_target) {
+			xwayland_sync();
+		}
+#endif
 		/* Notify client with pointer focus of button press */
 		return true;
 	}

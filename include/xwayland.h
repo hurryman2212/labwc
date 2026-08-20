@@ -81,6 +81,7 @@ void xwayland_adjust_usable_area(struct view *view,
 void xwayland_update_workarea(void);
 
 void xwayland_flush(void);
+void xwayland_sync(void);
 
 #endif /* HAVE_XWAYLAND */
 #endif /* LABWC_XWAYLAND_H */

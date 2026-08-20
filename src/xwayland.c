@@ -1324,3 +1324,15 @@ xwayland_flush(void)
 
 	xcb_flush(wlr_xwayland_get_xwm_connection(server.xwayland));
 }
+
+void
+xwayland_sync(void)
+{
+	if (!server.xwayland || !server.xwayland->xwm) {
+		return;
+	}
+
+	if (!wlr_xwayland_sync(server.xwayland)) {
+		wlr_log(WLR_ERROR, "failed to synchronize with Xwayland");
+	}
+}
